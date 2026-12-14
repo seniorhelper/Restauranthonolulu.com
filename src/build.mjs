@@ -92,8 +92,12 @@ const ranked = (list) => [...list].sort((a, b) => b.score - a.score || byName(a,
 
 // ---------- urls ----------
 const hoodUrl = (s) => { const n = HOODS[s]; if (n.parent) return hoodUrl(n.parent); return n.legacy || `/neighborhoods/${s}/`; };
-const cuisineUrl = (s) => CUIS[s].legacy || `/cuisine/${s}/`;
 const bestUrl = (b) => b.path || `/best/${b.slug}/`;
+// A cuisine that a Best-of page has absorbed links straight to that page.
+const MERGED_CUISINE = Object.fromEntries(BEST.filter((b) => b.mergesCuisine).map((b) => [b.mergesCuisine, b]));
+const cuisineUrl = (s) => (MERGED_CUISINE[s] ? bestUrl(MERGED_CUISINE[s]) : CUIS[s].legacy || `/cuisine/${s}/`);
+// List pages with fewer than this many open restaurants stay live for visitors but are noindex and out of the sitemap.
+const MIN_INDEX = 3;
 const hoodLive = (s) => { const n = HOODS[HOODS[s].parent || s]; return OPEN.some((r) => inHood(r, n)); };
 const cuisineLive = (s) => OPEN.some((r) => r.cuisines.includes(s));
 const hoodLink = (s) => (hoodLive(s) ? `<a href="${hoodUrl(s)}">${esc(HOODS[s].name)}</a>` : esc(HOODS[s].name));
@@ -376,7 +380,7 @@ ${OPEN.some((r) => r.sponsored) ? '' : sponsorSlot(() => false, 'in Honolulu')}
 }
 
 // ---------- list pages ----------
-function listPage({ p, title, description, h1, intro, kicker, photoTopic, list, crumbItems, extra = '', tipList, sponsorMatch, sponsorWhere, group, sitemapTitle, related = [] }) {
+function listPage({ p, title, description, h1, intro, kicker, photoTopic, list, crumbItems, extra = '', tipList, sponsorMatch, sponsorWhere, group, sitemapTitle, related = [], noindex = list.length < MIN_INDEX }) {
   const body = `${head({ kicker, h1, intro, photoTopic, crumbItems })}
 <div class="wrap">
 ${related.length ? chips(related) : ''}
@@ -385,7 +389,7 @@ ${grid(list)}
 ${extra}
 ${tips(tipList)}
 </div>`;
-  page(p, { title, description, body, jsonld: [crumbLd(crumbItems), itemListLd(list, title.split(' | ')[0])], group, sitemapTitle });
+  page(p, { title, description, body, jsonld: [crumbLd(crumbItems), itemListLd(list, title.split(' | ')[0])], group, sitemapTitle, noindex });
 }
 
 function neighborhoods() {
@@ -418,6 +422,7 @@ function cuisines() {
   const used = CUISINES.filter((c) => OPEN.some((r) => r.cuisines.includes(c.slug)));
   for (const c of CUISINES) {
     const list = ranked(OPEN.filter((r) => r.cuisines.includes(c.slug)));
+    if (MERGED_CUISINE[c.slug]) { redirect(`/cuisine/${c.slug}/`, cuisineUrl(c.slug)); continue; }
     const p = cuisineUrl(c.slug);
     if (c.legacy) redirect(`/cuisine/${c.slug}/`, p);
     if (!list.length) continue;
@@ -440,11 +445,13 @@ function bestPages() {
     const list = ranked(OPEN.filter(b.match)).slice(0, 24);
     const p = bestUrl(b);
     if (b.path) redirect(`/best/${b.slug}/`, p);
+    if (!list.length) { redirect(p, '/best/'); continue; }
     listPage({
       p, h1: esc(b.h1), intro: esc(b.intro), photoTopic: b.photo, kicker: 'Best of',
       title: T(b.title), description: namesDesc(`${b.title}: `, list, 'Hours, prices and maps.'),
       list, crumbItems: [['/', 'Home'], ['/best/', 'Best of'], [p, b.h1]],
       sponsorMatch: b.match, sponsorWhere: 'that fits this list', group: 'Best of', sitemapTitle: b.title,
+      ...(b.noindex ? { noindex: true } : {}),
       extra: list.length ? '<p class="small muted">Ranked by awards, track record and how recently we verified details. Paid listings are labeled Sponsored and never affect this order.</p>' : '',
     });
   }
@@ -527,7 +534,7 @@ ${grid(list, (r) => ({ note: a ? `${miles(a, r).toFixed(1)} mi from ${a.short ||
 ${a ? `<p class="small muted">Distances are straight-line from ${esc(a.name)}. ${a.from ? 'The starting point uses the coordinates of a listed restaurant in that building. ' : ''}Restaurant coordinates are approximate (about 100 m), and places without coordinates are not included.</p>` : ''}
 ${tips(g.tips)}
 </div>`;
-    page(g.path, { title: T(g.title), description: namesDesc(`${g.title}: `, list, 'Distances, hours and maps.'), body, jsonld: [crumbLd([['/', 'Home'], ['/guides/', 'Guides'], [g.path, g.h1]]), itemListLd(list)], group: 'Guides', sitemapTitle: g.title });
+    page(g.path, { noindex: !!g.noindex, title: T(g.title), description: namesDesc(`${g.title}: `, list, 'Distances, hours and maps.'), body, jsonld: [crumbLd([['/', 'Home'], ['/guides/', 'Guides'], [g.path, g.h1]]), itemListLd(list)], group: 'Guides', sitemapTitle: g.title });
   }
 }
 
