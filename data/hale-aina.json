@@ -1,251 +1,1021 @@
 {
-  "editions": [
+ "editions": [
+  {
+   "year": 2026,
+   "source": "https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/",
+   "notes": "Announced June 9, 2026. Reader-voted, except Restaurateur of the Year and Old-School Restaurant We Love (editors’ picks). All categories shown.",
+   "categories": [
     {
-      "year": 2026,
-      "source": "https://www.honolulumagazine.com/hale-aina-award-winners-the-best-restaurants-in-hawaii/",
-      "notes": "Announced June 9, 2026. Reader-voted, except Restaurateur of the Year. Selected categories shown.",
-      "categories": [
-        {
-          "category": "Best New Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Chao Hawaiʻi",
-              "slug": "chao-hawaii"
-            },
-            {
-              "rank": "Silver",
-              "name": "Botanico Waikīkī"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Earls Waikīkī",
-              "slug": "earls-kitchen-bar-waikiki"
-            },
-            {
-              "rank": "Finalist",
-              "name": "ROKC Hawaiʻi"
-            }
-          ]
-        },
-        {
-          "category": "Best Oʻahu Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Giovedì"
-            },
-            {
-              "rank": "Silver",
-              "name": "Arancino at The Kāhala"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Kapa Hale"
-            },
-            {
-              "rank": "Finalist",
-              "name": "Yohei Sushi"
-            }
-          ]
-        },
-        {
-          "category": "Best Maui Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Mala Ocean Tavern"
-            },
-            {
-              "rank": "Silver",
-              "name": "Mama's Fish House"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Merriman's Kapalua"
-            },
-            {
-              "rank": "Finalist",
-              "name": "Monkeypod Kitchen Kāʻanapali"
-            }
-          ]
-        },
-        {
-          "category": "Best Hawaiʻi Island Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Merriman's Waimea"
-            },
-            {
-              "rank": "Silver",
-              "name": "Moon and Turtle"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Engawa by Islander Sake Brewery"
-            },
-            {
-              "rank": "Finalist",
-              "name": "Kaleo's Bar & Grill"
-            }
-          ]
-        },
-        {
-          "category": "Best Kauaʻi Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "ʻĀina Kauaʻi Restaurant"
-            },
-            {
-              "rank": "Silver",
-              "name": "The Beach House"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Merriman's Kauaʻi"
-            },
-            {
-              "rank": "Finalist",
-              "name": "RumFire Poʻipū Beach"
-            }
-          ]
-        },
-        {
-          "category": "Best Overall Japanese",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Yohei Sushi"
-            },
-            {
-              "rank": "Silver",
-              "name": "Zigu"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Restaurant I-naba"
-            }
-          ]
-        },
-        {
-          "category": "Best Tonkatsu",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Tonkatsu Tamafuji"
-            },
-            {
-              "rank": "Silver",
-              "name": "Ginza Bairin"
-            },
-            {
-              "rank": "Bronze",
-              "name": "Nana Ai Katsu"
-            }
-          ]
-        },
-        {
-          "category": "Best Thai",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Thai Issan Cuisine"
-            }
-          ]
-        },
-        {
-          "category": "Best Mexican",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Da Seafood Cartel"
-            }
-          ]
-        },
-        {
-          "category": "Best Mediterranean",
-          "winners": [
-            {
-              "rank": "Finalist",
-              "name": "Botanico Waikīkī"
-            }
-          ]
-        },
-        {
-          "category": "Old-School Restaurant We Love",
-          "winners": [
-            {
-              "rank": "Winner",
-              "name": "Anna Miller's"
-            }
-          ]
-        },
-        {
-          "category": "Restaurateur of the Year",
-          "winners": [
-            {
-              "rank": "Winner",
-              "name": "Chancelor Kim and Dong Dang (Chao Restaurant Group)",
-              "slug": null
-            }
-          ]
-        }
-      ]
+     "category": "Best New Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Chao Hawaiʻi",
+       "slug": "chao-hawaii"
+      },
+      {
+       "rank": "Silver",
+       "name": "Botanico Waikīkī"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Earls Waikīkī",
+       "slug": "earls-kitchen-bar-waikiki"
+      },
+      {
+       "rank": "Finalist",
+       "name": "ROKC Hawaiʻi"
+      }
+     ]
     },
     {
-      "year": 2025,
-      "source": "https://www.honolulumagazine.com/2025-hale-aina-award-winners/",
-      "notes": "Announced June 2, 2025. Selected categories shown.",
-      "categories": [
-        {
-          "category": "Best New Restaurant",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Giovedì"
-            }
-          ]
-        },
-        {
-          "category": "Best Izakaya",
-          "winners": [
-            {
-              "rank": "Gold",
-              "name": "Izakaya Naru"
-            }
-          ]
-        },
-        {
-          "category": "Best Buffet",
-          "winners": [
-            {
-              "rank": "Winner",
-              "name": "Plumeria Beach House"
-            }
-          ]
-        },
-        {
-          "category": "Old-School Restaurant We Love",
-          "winners": [
-            {
-              "rank": "Winner",
-              "name": "Kim Chee II"
-            }
-          ]
-        },
-        {
-          "category": "Restaurateur of the Year",
-          "winners": [
-            {
-              "rank": "Winner",
-              "name": "Peter Kim (Yummy Restaurant Group)",
-              "slug": null
-            }
-          ]
-        }
-      ]
+     "category": "Best Oʻahu Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Giovedì"
+      },
+      {
+       "rank": "Silver",
+       "name": "Arancino at The Kāhala"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Kapa Hale"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Yohei Sushi"
+      }
+     ]
+    },
+    {
+     "category": "Best Maui Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Mala Ocean Tavern"
+      },
+      {
+       "rank": "Silver",
+       "name": "Mama's Fish House"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Merriman's Kapalua"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Monkeypod Kitchen Kāʻanapali"
+      }
+     ]
+    },
+    {
+     "category": "Best Hawaiʻi Island Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Merriman's Waimea"
+      },
+      {
+       "rank": "Silver",
+       "name": "Moon and Turtle"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Engawa by Islander Sake Brewery"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Kaleo's Bar & Grill"
+      }
+     ]
+    },
+    {
+     "category": "Best Kauaʻi Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "ʻĀina Kauaʻi Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "The Beach House"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Merriman's Kauaʻi"
+      },
+      {
+       "rank": "Finalist",
+       "name": "RumFire Poʻipū Beach"
+      }
+     ]
+    },
+    {
+     "category": "Best Breakfast",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Café Kaila"
+      },
+      {
+       "rank": "Silver",
+       "name": "Over Easy"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Eggs ’n Things"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Tangö Contemporary Café"
+      }
+     ]
+    },
+    {
+     "category": "Best Brunch",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Café Kaila"
+      },
+      {
+       "rank": "Silver",
+       "name": "Tangö Contemporary Café"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Over Easy"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Egghead Café"
+      }
+     ]
+    },
+    {
+     "category": "Best Hotel Brunch",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Plumeria Beach House"
+      },
+      {
+       "rank": "Silver",
+       "name": "Orchids"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Hau Tree"
+      },
+      {
+       "rank": "Finalist",
+       "name": "100 Sails Restaurant & Bar"
+      }
+     ]
+    },
+    {
+     "category": "Best Buffet",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Plumeria Beach House"
+      },
+      {
+       "rank": "Silver",
+       "name": "Orchids"
+      },
+      {
+       "rank": "Bronze",
+       "name": "100 Sails Restaurant & Bar"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Duke’s Waikīkī"
+      }
+     ]
+    },
+    {
+     "category": "Best Business Lunch",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Merriman’s",
+       "slug": "merrimans-honolulu"
+      },
+      {
+       "rank": "Silver",
+       "name": "Kapa Hale"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Fête"
+      },
+      {
+       "rank": "Finalist",
+       "name": "House Without A Key"
+      }
+     ]
+    },
+    {
+     "category": "Best Late-Night Eats",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Khan Skewer Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "Zigu"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Earls Waikīkī",
+       "slug": "earls-kitchen-bar-waikiki"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Yanagi Sushi"
+      }
+     ]
+    },
+    {
+     "category": "Best Cocktail Program",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Splash Bar"
+      },
+      {
+       "rank": "Silver",
+       "name": "Bar Leather Apron"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Arden Waikīkī"
+      },
+      {
+       "rank": "Finalist",
+       "name": "ROKC Hawaiʻi"
+      }
+     ]
+    },
+    {
+     "category": "Best Wine Program",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Arancino at The Kāhala"
+      },
+      {
+       "rank": "Silver",
+       "name": "Appetito Craft Pizza & Wine Bar"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Pai Honolulu"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Arden Waikīkī"
+      }
+     ]
+    },
+    {
+     "category": "Best Brew Pub",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Aloha Beer Co."
+      },
+      {
+       "rank": "Silver",
+       "name": "Maui Brewing Co."
+      },
+      {
+       "rank": "Bronze",
+       "name": "Hana Koa Brewing Co."
+      },
+      {
+       "rank": "Finalist",
+       "name": "Beer Lab HI"
+      }
+     ]
+    },
+    {
+     "category": "Best Bar",
+     "winners": [
+      {
+       "rank": "Gold (tie)",
+       "name": "Peppermint Café & Pool Bar"
+      },
+      {
+       "rank": "Gold (tie)",
+       "name": "ROKC Hawaiʻi"
+      },
+      {
+       "rank": "Bronze",
+       "name": "EP Bar"
+      },
+      {
+       "rank": "Finalist",
+       "name": "The Butcher Bar"
+      }
+     ]
+    },
+    {
+     "category": "Best Bar Food",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Splash Bar"
+      },
+      {
+       "rank": "Silver",
+       "name": "Fire Grill Waikīkī"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Side Street Inn",
+       "slug": "side-street-inn-hopaka"
+      },
+      {
+       "rank": "Finalist",
+       "name": "The Butcher Bar"
+      }
+     ]
+    },
+    {
+     "category": "Best Service",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Arden Waikīkī"
+      },
+      {
+       "rank": "Silver",
+       "name": "Café Kaila"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Pai Honolulu"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Kapa Hale"
+      }
+     ]
+    },
+    {
+     "category": "Best Ambiance",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Arden Waikīkī"
+      },
+      {
+       "rank": "Silver",
+       "name": "House Without A Key"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Earls Waikīkī",
+       "slug": "earls-kitchen-bar-waikiki"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Yohei Sushi"
+      }
+     ]
+    },
+    {
+     "category": "Most Romantic",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "53 By The Sea"
+      },
+      {
+       "rank": "Silver",
+       "name": "La Mer"
+      },
+      {
+       "rank": "Bronze (tie)",
+       "name": "Hau Tree"
+      },
+      {
+       "rank": "Bronze (tie)",
+       "name": "Michel’s at the Colony Surf"
+      }
+     ]
+    },
+    {
+     "category": "Best Dessert",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "MW Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "Pai Honolulu"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Arden Waikīkī"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Arancino at The Kāhala"
+      }
+     ]
+    },
+    {
+     "category": "Best Seafood",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Azure Restaurant",
+       "slug": "azure-royal-hawaiian"
+      },
+      {
+       "rank": "Silver",
+       "name": "Nico’s Pier 38"
+      },
+      {
+       "rank": "Bronze",
+       "name": "53 By The Sea"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Da Seafood Cartel"
+      }
+     ]
+    },
+    {
+     "category": "Best Steak",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Hy’s Steak House"
+      },
+      {
+       "rank": "Silver",
+       "name": "Aloha Steak House"
+      },
+      {
+       "rank": "Bronze",
+       "name": "The Signature Prime Steak & Seafood"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Ruth’s Chris Steak House"
+      }
+     ]
+    },
+    {
+     "category": "Best Vegetarian",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Peace Café"
+      },
+      {
+       "rank": "Silver",
+       "name": "Tane Vegan Izakaya"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Pai Honolulu"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Nature Waikīkī"
+      }
+     ]
+    },
+    {
+     "category": "Best Hot Pot",
+     "winners": [
+      {
+       "rank": "Gold (tie)",
+       "name": "Chong Qing Hot Pot"
+      },
+      {
+       "rank": "Gold (tie)",
+       "name": "Shabuya"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Ichiriki"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Hot Pot Heaven"
+      }
+     ]
+    },
+    {
+     "category": "Best Dim Sum",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Jade Dynasty Seafood Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "Tim Ho Wan",
+       "slug": "tim-ho-wan-waikiki"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Happy Days"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Kapiʻolani Seafood Restaurant"
+      }
+     ]
+    },
+    {
+     "category": "Best Izakaya",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Izakaya Harumi"
+      },
+      {
+       "rank": "Silver",
+       "name": "Zigu"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Izakaya Naru"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Tane Vegan Izakaya"
+      }
+     ]
+    },
+    {
+     "category": "Best Korean Barbecue",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Hangang Korean Grill House"
+      },
+      {
+       "rank": "Silver",
+       "name": "Onkee Korean Grill House"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Yakiniku Korea House"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Gen Korean BBQ House"
+      }
+     ]
+    },
+    {
+     "category": "Best Tonkatsu",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Tonkatsu Tamafuji"
+      },
+      {
+       "rank": "Silver",
+       "name": "Ginza Bairin"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Nana Ai Katsu"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Koromo Katsu & Curry Bistro"
+      }
+     ]
+    },
+    {
+     "category": "Best Ramen",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Onoya Ramen"
+      },
+      {
+       "rank": "Silver",
+       "name": "Goma Tei"
+      },
+      {
+       "rank": "Bronze",
+       "name": "ROKC Hawaiʻi"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Tanaka Ramen"
+      }
+     ]
+    },
+    {
+     "category": "Best Sushi",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Yohei Sushi"
+      },
+      {
+       "rank": "Silver",
+       "name": "Sushi Ii",
+       "slug": ""
+      },
+      {
+       "rank": "Bronze",
+       "name": "Yanagi Sushi"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Zigu"
+      }
+     ]
+    },
+    {
+     "category": "Best Chinese",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Jade Dynasty Seafood Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "Tim Ho Wan",
+       "slug": "tim-ho-wan-waikiki"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Happy Days"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Golden Duck"
+      }
+     ]
+    },
+    {
+     "category": "Best Filipino",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Thelma’s Filipino Restaurant"
+      },
+      {
+       "rank": "Silver",
+       "name": "Elena’s"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Max’s Restaurant"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Minasa"
+      }
+     ]
+    },
+    {
+     "category": "Best Hawaiian",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Helena’s Hawaiian Food"
+      },
+      {
+       "rank": "Silver",
+       "name": "Highway Inn",
+       "slug": ""
+      },
+      {
+       "rank": "Bronze",
+       "name": "Waiāhole Poi Factory"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Young’s Fish Market"
+      }
+     ]
+    },
+    {
+     "category": "Best Indian",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Tadka Indian Cuisine"
+      },
+      {
+       "rank": "Silver",
+       "name": "Spice Up, House of Indian Cuisine"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Café Maharani"
+      },
+      {
+       "rank": "Finalist",
+       "name": "New Kamana Kitchen"
+      }
+     ]
+    },
+    {
+     "category": "Best Italian",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Arancino",
+       "slug": ""
+      },
+      {
+       "rank": "Silver",
+       "name": "Taormina Sicilian Cuisine"
+      },
+      {
+       "rank": "Bronze",
+       "name": "La Cucina Ristorante Italiano"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Rigo Spanish Italian"
+      }
+     ]
+    },
+    {
+     "category": "Best Mediterranean",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Istanbul Hawaiʻi"
+      },
+      {
+       "rank": "Silver",
+       "name": "Olive Tree Café"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Lady Elaine"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Botanico Waikīkī"
+      }
+     ]
+    },
+    {
+     "category": "Best Mexican",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Da Seafood Cartel"
+      },
+      {
+       "rank": "Silver (tie)",
+       "name": "Aloha Amigo"
+      },
+      {
+       "rank": "Silver (tie)",
+       "name": "La Birria"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Los Chaparros Mexican Restaurant"
+      }
+     ]
+    },
+    {
+     "category": "Best Overall Japanese",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Yohei Sushi"
+      },
+      {
+       "rank": "Silver",
+       "name": "Zigu"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Restaurant I-naba"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Yanagi Sushi"
+      }
+     ]
+    },
+    {
+     "category": "Best Overall Korean",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Hangang Korean Grill House"
+      },
+      {
+       "rank": "Silver",
+       "name": "Korea Garden"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Onkee Korean Grill House"
+      },
+      {
+       "rank": "Finalist",
+       "name": "O’Kim’s Korean Kitchen"
+      }
+     ]
+    },
+    {
+     "category": "Best Thai",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Thai Issan Cuisine"
+      },
+      {
+       "rank": "Silver",
+       "name": "Noi Thai Cuisine"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Siam Square"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Olay’s Thai-Lao Cuisine"
+      }
+     ]
+    },
+    {
+     "category": "Best Vietnamese",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Chao Hawaiʻi"
+      },
+      {
+       "rank": "Silver",
+       "name": "Pho Vietnam"
+      },
+      {
+       "rank": "Bronze",
+       "name": "The Pig & The Lady"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Hale Vietnam"
+      }
+     ]
+    },
+    {
+     "category": "Best Restaurant That Caters",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Easy ’Que"
+      },
+      {
+       "rank": "Silver",
+       "name": "Chef Chai"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Egghead Café"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Tanioka’s Seafoods & Catering"
+      }
+     ]
+    },
+    {
+     "category": "Best Local Chain",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Merriman’s",
+       "slug": "merrimans-honolulu"
+      },
+      {
+       "rank": "Silver",
+       "name": "Zippy’s"
+      },
+      {
+       "rank": "Bronze",
+       "name": "Liliha Bakery",
+       "slug": ""
+      },
+      {
+       "rank": "Finalist",
+       "name": "L&L Hawaiian Barbecue"
+      }
+     ]
+    },
+    {
+     "category": "Best Outdoor Dining",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Hau Tree"
+      },
+      {
+       "rank": "Silver",
+       "name": "Buzz’s Original Steak House"
+      },
+      {
+       "rank": "Bronze",
+       "name": "House Without A Key"
+      },
+      {
+       "rank": "Finalist",
+       "name": "Deck"
+      }
+     ]
+    },
+    {
+     "category": "Old-School Restaurant We Love",
+     "winners": [
+      {
+       "rank": "Winner",
+       "name": "Anna Miller’s"
+      }
+     ]
+    },
+    {
+     "category": "Restaurateur of the Year",
+     "winners": [
+      {
+       "rank": "Winner",
+       "name": "Chancelor Kim and Dong Dang (Chao Restaurant Group)",
+       "slug": null
+      }
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "year": 2025,
+   "source": "https://www.honolulumagazine.com/2025-hale-aina-award-winners/",
+   "notes": "Announced June 2, 2025. Selected categories shown.",
+   "categories": [
+    {
+     "category": "Best New Restaurant",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Giovedì"
+      }
+     ]
+    },
+    {
+     "category": "Best Izakaya",
+     "winners": [
+      {
+       "rank": "Gold",
+       "name": "Izakaya Naru"
+      }
+     ]
+    },
+    {
+     "category": "Best Buffet",
+     "winners": [
+      {
+       "rank": "Winner",
+       "name": "Plumeria Beach House"
+      }
+     ]
+    },
+    {
+     "category": "Old-School Restaurant We Love",
+     "winners": [
+      {
+       "rank": "Winner",
+       "name": "Kim Chee II"
+      }
+     ]
+    },
+    {
+     "category": "Restaurateur of the Year",
+     "winners": [
+      {
+       "rank": "Winner",
+       "name": "Peter Kim (Yummy Restaurant Group)",
+       "slug": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
