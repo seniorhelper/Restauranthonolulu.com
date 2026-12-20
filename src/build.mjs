@@ -165,7 +165,7 @@ function card(r, { note = '', sponsored = false } = {}) {
 ${r.summary ? `<p class="rc-s">${esc(r.summary)}</p>` : ''}
 ${note ? `<p class="rc-note">${note}</p>` : ''}
 <div class="rc-b">${badge}${verified}${award ? `<span class="aw">${esc(awardShort(award))}</span>` : ''}<span class="open" aria-live="polite"></span>${f.filter((x) => ['hh', 'late', 'ocean'].includes(x)).map((x) => `<span class="tg">${FLAG_LABEL[x]}</span>`).join('')}</div>
-</a></article>`;
+</a><span data-save-slot></span></article>`;
 }
 // Save-list hooks (the save/notepad script reads these). Ids are stable: restaurant slug, or a slug of the name.
 const slugify = (s) => fold(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -190,7 +190,7 @@ function picksBlock(p) {
 ${x.order ? `<p><strong>What to order:</strong> ${esc(x.order)}</p>` : ''}
 ${x.hours ? `<p class="small"><strong>Hours:</strong> ${esc(x.hours)}</p>` : ''}
 <p class="small">${r ? `<a href="${r.url}">Hours, map and sources</a> · ` : ''}<a href="${esc(x.url)}" rel="noopener nofollow">${official ? 'Official site' : 'Source'} ↗</a></p>
-</li>`;
+<span data-save-slot></span></li>`;
   };
   return `<section class="picks" aria-labelledby="picks-h">
 <h2 id="picks-h">Top picks</h2>
@@ -597,7 +597,7 @@ function newOpenings() {
   const Y = String(all.map((x) => x.date).sort().pop()).slice(0, 4);
   const row = (x) => x.r
     ? card(x.r, { note: `Opened ${x.date.length > 4 ? fmtDate(x.date) : x.date}${x.r.sources?.[0] ? '' : ''}` })
-    : `<article class="rc rc-text"${saveAttrs({ id: slugify(x.name), name: x.name, area: x.area, url: `/new-openings/#o-${slugify(x.name)}`, type: 'restaurant' })} id="o-${slugify(x.name)}"><div class="rc-a"><div class="rc-top"><span>${esc(x.area)}</span></div><h3>${esc(x.name)}</h3>${x.note ? `<p class="rc-s">${esc(x.note)}</p>` : ''}<p class="small muted">${hubDate(x.date) ? `Opened ${hubDate(x.date)} · ` : ''}Source: ${srcLink(x.source)}</p></div></article>`;
+    : `<article class="rc rc-text"${saveAttrs({ id: slugify(x.name), name: x.name, area: x.area, url: `/new-openings/#o-${slugify(x.name)}`, type: 'restaurant' })} id="o-${slugify(x.name)}"><div class="rc-a"><div class="rc-top"><span>${esc(x.area)}</span></div><h3>${esc(x.name)}</h3>${x.note ? `<p class="rc-s">${esc(x.note)}</p>` : ''}<p class="small muted">${hubDate(x.date) ? `Opened ${hubDate(x.date)} · ` : ''}Source: ${srcLink(x.source)}</p></div><span data-save-slot></span></article>`;
   const body = `${head({ h1: `New restaurants in Honolulu, ${Y}`, intro: `Every Oʻahu opening we have confirmed, newest first, with a source for each. Places with a page in our guide link to hours, prices and maps. <strong>Last updated ${fmtDate(CHANGES.checked)}.</strong>`, crumbItems: [['/', 'Home'], ['/new-openings/', 'New openings']] })}
 <div class="wrap">
 <div class="tips"><h2>Quick answer</h2><ul>

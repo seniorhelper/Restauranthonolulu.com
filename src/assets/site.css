@@ -377,3 +377,10 @@ main a, main dd { overflow-wrap: anywhere; }
 .list-h { margin-top: 1.5rem; }
 .rc-text .rc-a { cursor: default; }
 .visit h3 { font-size: 1rem; margin: .8rem 0 .3rem; }
+
+/* save-list button under each card */
+.rc{display:flex;flex-direction:column}
+.rc>.rc-a{height:auto;flex:1 1 auto}
+.rc>[data-save-slot]{position:relative;z-index:1;padding:0 16px 12px}
+.pick>[data-save-slot]{display:block;margin-top:6px}
+

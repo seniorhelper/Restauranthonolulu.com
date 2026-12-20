@@ -39,6 +39,8 @@ export function layout({ path, title, description, body, jsonld = [], ogImage, n
 <link rel="stylesheet" href="/assets/site.css?v=${assetsV}">
 <script src="/assets/app.js?v=${assetsV}" defer></script>
 ${scripts.map((s) => `<script src="${/^https:/.test(s) ? s : `${s}?v=${assetsV}`}" defer></script>`).join('\n')}
+<link rel="stylesheet" href="/assets/savelist/savelist.min.css?v=1.0.0">
+<script defer src="/assets/savelist/savelist.min.js?v=1.0.0" data-site-name="Restaurant Honolulu" data-mode="food" data-accent="#0b4f5c"></script>
 <meta name="google-adsense-account" content="${SITE.adsense}">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsense}" crossorigin="anonymous"></script>
 ${ld}

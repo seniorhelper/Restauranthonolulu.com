@@ -349,6 +349,8 @@ ${c.tips(['“Two scoop rice” is the default; ask for brown rice or “mix pla
       return `${c.head({ h1: 'Privacy and cookie policy', intro: 'Last updated October 11, 2026.', crumbItems: [['/', 'Home'], ['/privacy/', 'Privacy']] })}
 <div class="wrap narrow prose">
 <p>Restaurant Honolulu (restauranthonolulu.com) is published by <a href="https://www.eyetoad.com" rel="noopener">Eye To Ad Media</a>. This page explains what information is collected when you use the site and the choices you have.</p>
+<h2 id="save-list">Your saved list</h2>
+<p>If you use the Save buttons, your list, statuses and notes are kept in your own browser (local storage) on this device only. We never receive them, and nothing is sent anywhere unless you choose to email, copy or share the list yourself. Use "Clear list" or clear your browser's site data to delete it.</p>
 <h2>Advertising and cookies</h2>
 <p>This site shows ads served by Google AdSense. Google and other third-party vendors use cookies to serve ads based on your previous visits to this website and other websites. Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and other sites on the internet.</p>
 <ul>
