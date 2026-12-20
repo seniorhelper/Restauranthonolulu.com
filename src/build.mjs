@@ -637,7 +637,7 @@ ${temp.length ? `<section class="sec"><h2>Temporarily closed or unconfirmed</h2>
   page('/closed/', { title: T(`Honolulu Restaurant Closures ${Y}: Month-by-Month List`, `Honolulu Restaurant Closures ${Y}`), description: `Oʻahu restaurants that closed in ${Y}, month by month with dates and sources: ${groups[0][1].slice(0, 2).map((x) => x.name).join(', ')} and more. Updated ${fmtDate(CHANGES.checked)}.`.slice(0, 158), body, jsonld: [crumbLd([['/', 'Home'], ['/closed/', 'Closed']]), articleLd('/closed/', `Honolulu restaurant closures, ${Y}`)], sitemapTitle: 'Recently closed' });
 }
 // Article markup for the dated hubs. dateModified = the visible "Last updated" date.
-const articleLd = (p, headline) => ({ '@type': 'Article', headline, url: SITE.url + p, datePublished: '2026-10-08', dateModified: CHANGES.checked, author: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/about/' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' } });
+const articleLd = (p, headline) => ({ '@type': 'Article', headline, url: SITE.url + p, datePublished: '2026-10-08', dateModified: CHANGES.checked, author: { '@type': 'Person', name: 'Zach Wennstedt', url: SITE.url + '/about/' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' } });
 
 function haleAina() {
   const eds = [...(HALE.editions || [])].sort((a, b) => b.year - a.year);

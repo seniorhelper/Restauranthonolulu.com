@@ -283,7 +283,7 @@ ${c.tips(['“Two scoop rice” is the default; ask for brown rice or “mix pla
 <p class="small muted">Want to try the Hawaiian dishes above? Start with our <a href="/hawaiian-food-honolulu/">Hawaiian food</a> list.</p>
 </div>`,
         jsonld: [
-          { '@type': 'Article', headline: 'Honolulu menu glossary: local food words explained', datePublished: '2026-10-09', dateModified: '2026-10-09', author: { '@type': 'Organization', name: 'Restaurant Honolulu' }, publisher: { '@type': 'Organization', name: 'Eye To Ad Media' } },
+          { '@type': 'Article', headline: 'Honolulu menu glossary: local food words explained', datePublished: '2026-10-09', dateModified: '2026-10-09', author: { '@type': 'Person', name: 'Zach Wennstedt', url: 'https://restauranthonolulu.com/about/' }, publisher: { '@type': 'Organization', name: 'Eye To Ad Media' } },
           { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
         ],
       };
@@ -320,7 +320,9 @@ ${c.tips(['“Two scoop rice” is the default; ask for brown rice or “mix pla
     render(c) {
       return `${c.head({ h1: 'About Restaurant Honolulu', crumbItems: [['/', 'Home'], ['/about/', 'About']] })}
 <div class="wrap narrow prose">
-<p>Restaurant Honolulu is a guide for visitors and locals deciding where to eat on Oʻahu. It is published by <a href="https://www.eyetoad.com" rel="noopener">Eye To Ad Media</a> in Honolulu.</p>
+<p>Restaurant Honolulu is a guide for visitors and locals deciding where to eat on Oʻahu. It is published by <a href="https://www.eyetoad.com" rel="noopener">Eye To Ad Media</a>, an independent web publisher in Denver, Colorado.</p>
+<h2 id="editor">Who writes this guide</h2>
+<p>Restaurant Honolulu is written and edited by Zach Wennstedt, who runs Eye To Ad Media. He builds each listing from restaurants’ own sites and menus, reservation platforms and Hawaiʻi news outlets, and re-checks listings on a schedule. He has not eaten at every place listed, and the guide never claims he has.</p>
 <h2>How we verify</h2>
 <ul>
 <li>Every listing is checked against recent sources: the restaurant’s own site and social accounts, reservation platforms and local news.</li>
