@@ -365,3 +365,15 @@ textarea { min-height: 0; }
 
 /* long URLs (sources, websites) must wrap on small phones */
 main a, main dd { overflow-wrap: anywhere; }
+
+/* Top picks (answer-first block on list pages) */
+.picks { margin: 1.25rem 0 1.5rem; }
+.pick-list { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: 12px; counter-reset: pick; }
+.pick { counter-increment: pick; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--lagoon); border-radius: var(--radius); padding: .9rem 1.1rem; }
+.pick h3 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.pick h3::before { content: counter(pick) ". "; color: var(--muted); }
+.pick p { margin: .3rem 0; }
+.pick-where { font-size: .9rem; color: var(--muted); font-weight: 600; }
+.list-h { margin-top: 1.5rem; }
+.rc-text .rc-a { cursor: default; }
+.visit h3 { font-size: 1rem; margin: .8rem 0 .3rem; }

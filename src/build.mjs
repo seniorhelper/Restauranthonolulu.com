@@ -9,6 +9,8 @@ import { SITE, PROMO, PLANS, SEO_ADDON, NEIGHBORHOODS, AREAS, CUISINES, BEST, GU
 import { esc, DAY_ORDER, DAY_NAMES, hoursLines, fmtRange, fmtDays, fmtTime, isLate, latestClose, price$, PRICE_LABEL, miles, fmtDate, fold, mapsUrl, closeMin } from './lib.mjs';
 import { layout } from './layout.mjs';
 import { PAGES } from './content.mjs';
+import { PICKS, CHECKED } from './picks.mjs';
+import { AREA_PAGES } from './areas.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -19,6 +21,8 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const RAW = read('data/restaurants.json');
 const HALE = read('data/hale-aina.json');
 const PHOTOS = read('data/photos.json');
+// Openings and closures we track on /new-openings/ and /closed/ that have no directory listing.
+const CHANGES = read('data/changes.json');
 
 const HOODS = Object.fromEntries(NEIGHBORHOODS.map((n) => [n.slug, n]));
 const CUIS = Object.fromEntries(CUISINES.map((c) => [c.slug, c]));
@@ -95,7 +99,9 @@ const hoodUrl = (s) => { const n = HOODS[s]; if (n.parent) return hoodUrl(n.pare
 const bestUrl = (b) => b.path || `/best/${b.slug}/`;
 // A cuisine that a Best-of page has absorbed links straight to that page.
 const MERGED_CUISINE = Object.fromEntries(BEST.filter((b) => b.mergesCuisine).map((b) => [b.mergesCuisine, b]));
-const cuisineUrl = (s) => (MERGED_CUISINE[s] ? bestUrl(MERGED_CUISINE[s]) : CUIS[s].legacy || `/cuisine/${s}/`);
+// `mergeInto` folds a small cuisine page into a close sibling cuisine page (that page lists both).
+const cuisineUrl = (s) => (CUIS[s].mergeInto ? cuisineUrl(CUIS[s].mergeInto) : MERGED_CUISINE[s] ? bestUrl(MERGED_CUISINE[s]) : CUIS[s].legacy || `/cuisine/${s}/`);
+const cuisineSet = (s) => [s, ...CUISINES.filter((c) => c.mergeInto === s).map((c) => c.slug)];
 // List pages with fewer than this many open restaurants stay live for visitors but are noindex and out of the sitemap.
 const MIN_INDEX = 3;
 const hoodLive = (s) => { const n = HOODS[HOODS[s].parent || s]; return OPEN.some((r) => inHood(r, n)); };
@@ -151,7 +157,7 @@ function card(r, { note = '', sponsored = false } = {}) {
   const badge = r.sponsored || sponsored ? '<span class="spon">Sponsored</span>' : '';
   const verified = r.plan && r.plan !== 'claim' ? '<span class="ver" title="Details confirmed by the owner">✓ Owner verified</span>' : '';
   const award = r.awards.find((a) => /beard/i.test(a.name)) || r.awards.find((a) => /hale/i.test(a.name) && a.year >= 2025);
-  return `<article class="rc${r.sponsored ? ' rc-spon' : ''}" data-n="${r.neighborhood}" data-c="${r.cuisines.join(' ')}" data-p="${r.price || ''}" data-f="${f.join(' ')}" data-q="${esc(fold([r.name, HOODS[r.neighborhood].name, cuisineNames(r), r.dishes.join(' ')].join(' ')))}"${hoursAttr(r)}>
+  return `<article class="rc${r.sponsored ? ' rc-spon' : ''}"${saveAttrs({ id: r.slug, name: r.name, area: HOODS[r.neighborhood].name, url: r.url })} data-n="${r.neighborhood}" data-c="${r.cuisines.join(' ')}" data-p="${r.price || ''}" data-f="${f.join(' ')}" data-q="${esc(fold([r.name, HOODS[r.neighborhood].name, cuisineNames(r), r.dishes.join(' ')].join(' ')))}"${hoursAttr(r)}>
 <a href="${r.url}" class="rc-a">
 <div class="rc-top"><span>${esc(HOODS[r.neighborhood].name)}</span><span class="rc-p" title="${PRICE_LABEL[r.price] || ''} per person">${price$(r.price)}</span></div>
 <h3>${esc(r.name)}</h3>
@@ -161,6 +167,41 @@ ${note ? `<p class="rc-note">${note}</p>` : ''}
 <div class="rc-b">${badge}${verified}${award ? `<span class="aw">${esc(awardShort(award))}</span>` : ''}<span class="open" aria-live="polite"></span>${f.filter((x) => ['hh', 'late', 'ocean'].includes(x)).map((x) => `<span class="tg">${FLAG_LABEL[x]}</span>`).join('')}</div>
 </a></article>`;
 }
+// Save-list hooks (the save/notepad script reads these). Ids are stable: restaurant slug, or a slug of the name.
+const slugify = (s) => fold(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const saveAttrs = ({ id, name, area, url, type = 'restaurant' }) => ` data-save data-save-id="${esc(id)}" data-save-name="${esc(name)}" data-save-area="${esc(area)}" data-save-type="${type}" data-save-url="${esc(url)}"`;
+
+// Answer-first "Top picks" block (src/picks.mjs). Picks link our page when we list the restaurant,
+// otherwise the official site. Every pick carries where, why, what to order and its checked source.
+function picksBlock(p) {
+  const P = PICKS[p];
+  if (!P) return '';
+  const item = (x, i) => {
+    const r = x.slug && BY_SLUG[x.slug];
+    if (x.slug && (!r || r.status !== 'open')) errors.push(`picks ${p}: ${x.slug} is missing or not open`);
+    if (r && r.sponsored) errors.push(`picks ${p}: ${x.slug} is sponsored and cannot be an editorial pick`);
+    const id = x.slug || slugify(x.name);
+    const name = r ? `<a href="${r.url}">${esc(x.name)}</a>` : esc(x.name);
+    const official = !/alohastatedaily|honolulumagazine|staradvertiser|hawaiinewsnow/.test(x.url);
+    return `<li class="pick" id="pick-${esc(id)}"${saveAttrs({ id, name: x.name, area: x.area, url: r ? r.url : `${p}#pick-${id}` })}>
+<h3>${name}${x.price ? ` <span class="rc-p" title="Per person">${esc(x.price)}</span>` : ''}</h3>
+<p class="pick-where">${esc(x.area)} · ${esc(x.where)}</p>
+<p>${esc(x.why)}</p>
+${x.order ? `<p><strong>What to order:</strong> ${esc(x.order)}</p>` : ''}
+${x.hours ? `<p class="small"><strong>Hours:</strong> ${esc(x.hours)}</p>` : ''}
+<p class="small">${r ? `<a href="${r.url}">Hours, map and sources</a> · ` : ''}<a href="${esc(x.url)}" rel="noopener nofollow">${official ? 'Official site' : 'Source'} ↗</a></p>
+</li>`;
+  };
+  return `<section class="picks" aria-labelledby="picks-h">
+<h2 id="picks-h">Top picks</h2>
+<p class="small muted">Checked ${fmtDate(CHECKED)}. Prices per person: $ under $15 · $$ $15–30 · $$$ $30–60 · $$$$ $60+.</p>
+<ol class="pick-list">${P.picks.map(item).join('')}</ol>
+${P.alsoVoted ? `<p class="small">${esc(P.alsoVoted)}</p>` : ''}
+<p class="small muted">Picks must be confirmed open from an official page or a dated report; sponsors are never picks. <a href="/about/">How we verify</a>. Sources:</p><ul class="small">${P.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join('')}</ul>
+</section>
+<h2 class="list-h">More in our directory</h2>`;
+}
+
 function awardShort(a) {
   // Use the award's own name (the old default labelled every Beard mention "America’s Classic").
   if (/beard/i.test(a.name)) {
@@ -213,7 +254,9 @@ function rich(s) {
 
 // ---------- output ----------
 const out = new Map();
-const ASSETS_V = crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'src/assets/site.css')) + fs.readFileSync(path.join(ROOT, 'src/assets/app.js')) + fs.readFileSync(path.join(ROOT, 'src/assets/tools.js'))).digest('hex').slice(0, 8);
+// Normalize line endings so a Windows checkout (CRLF) hashes the same as CI (LF).
+const lf = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const ASSETS_V = crypto.createHash('md5').update(lf('src/assets/site.css') + lf('src/assets/app.js') + lf('src/assets/tools.js')).digest('hex').slice(0, 8);
 const sitemap = [];
 function page(p, opts) {
   if (out.has((p.endsWith('/') ? p + 'index.html' : p).replace(/^\//, ''))) errors.push(`duplicate page ${p}`);
@@ -225,7 +268,7 @@ function page(p, opts) {
 }
 function redirect(from, to) {
   if (out.has((from + 'index.html').replace(/^\//, ''))) return;
-  out.set((from + 'index.html').replace(/^\//, ''), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/images/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><title>Moved</title><link rel="canonical" href="${SITE.url}${to}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p><a href="${to}">Continue to ${SITE.url}${to}</a></p></body></html>\n`);
+  out.set((from + 'index.html').replace(/^\//, ''), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/images/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><title>Moved to ${SITE.url}${to}</title><link rel="canonical" href="${SITE.url}${to}"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p><a href="${to}">Continue to ${SITE.url}${to}</a></p></body></html>\n`);
 }
 // Titles: add the brand only when the whole title still fits in 60 characters.
 // Pass several candidates (longest first); the first that fits wins.
@@ -284,6 +327,25 @@ function restaurantLd(r) {
 }
 const awardText = (a) => [a.name, a.year, a.category, a.rank].filter(Boolean).join(' · ');
 
+// "Menu, hours & price" block for restaurants people search by name (data: r.visit). We summarize and
+// link the official menu; we never copy menu text.
+function visitBlock(r) {
+  const v = r.visit;
+  if (!v) return '';
+  const hl = hoursLines(r.hours);
+  return `<section class="box visit" id="menu-hours-price"><h2>Menu, hours &amp; price</h2>
+<dl class="facts">
+<dt>Menu</dt><dd>${v.menu_url ? `<a href="${esc(v.menu_url)}" rel="noopener nofollow">${esc(v.menu_label)} ↗</a>` : esc(v.menu_label)}</dd>
+<dt>Hours</dt><dd>${hl.length ? hl.map(([d, t]) => `${esc(d)} ${esc(t)}`).join('<br>') : 'Not confirmed. Call or check before you go.'}${r.hours_source ? `<br><span class="small muted">Source: ${esc(r.hours_source)}</span>` : ''}</dd>
+<dt>Price</dt><dd>${r.price ? `${price$(r.price)} · ` : ''}${esc(v.price_note)}</dd>
+<dt>Booking</dt><dd>${esc(v.reservations)}</dd>
+</dl>
+${v.order?.length ? `<h3>What to order</h3><ul>${v.order.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+${v.notes?.length ? `<h3>Good to know</h3><ul>${v.notes.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+<p class="small muted">Checked ${fmtDate(v.checked)}. Menus and prices change; the restaurant’s own menu is the final word.</p>
+</section>`;
+}
+
 function detail(r) {
   const n = HOODS[r.neighborhood];
   const isOpen = r.status === 'open';
@@ -310,7 +372,7 @@ ${crumbs([['/', 'Home'], ['/restaurants/', 'Restaurants'], ...(hoodLive(r.neighb
 ${!isOpen ? `<div class="closed-banner" role="status"><strong>${r.status === 'temporarily-closed' ? 'Temporarily closed' : 'Permanently closed'}${r.closed_date ? ` · ${fmtDate(r.closed_date)}` : ''}.</strong> ${esc(r.closed_note || '')} <a href="#near">See open alternatives nearby ↓</a></div>` : ''}
 <header class="det-h">
   <p class="kick">${esc(cuisineNames(r))} · ${esc(n.name)}</p>
-  <h1>${esc(r.name)}</h1>
+  <h1>${esc(isOpen && r.visit?.seo_title ? r.visit.seo_title : r.name)}</h1>
   ${r.summary ? `<p class="lead">${esc(r.summary)}</p>` : ''}
   <div class="det-b">${r.sponsored ? '<span class="spon">Sponsored</span>' : ''}${r.plan && r.plan !== 'claim' ? '<span class="ver">✓ Owner verified</span>' : ''}${isOpen ? `<span class="open big"${hoursAttr(r)}></span>` : ''}${amen.map((a) => `<span class="tg">${a}</span>`).join('')}</div>
   <div class="det-cta">
@@ -321,6 +383,7 @@ ${!isOpen ? `<div class="closed-banner" role="status"><strong>${r.status === 'te
 </header>
 <div class="det-grid">
   <div>
+    ${isOpen ? visitBlock(r) : ''}
     ${isOpen ? `<section class="box"><h2>Hours</h2>${hl.length ? `<table class="hours"${hoursAttr(r)}>${DAY_ORDER.map((d) => `<tr data-day="${d}"><th>${DAY_NAMES[d]}</th><td>${r.hours[d].length ? r.hours[d].map(fmtRange).join(', ') : 'Closed'}</td></tr>`).join('')}</table><p class="small muted">Hawaiʻi time. Holiday hours vary.</p>` : `<p>We haven’t confirmed current hours. Check the restaurant’s website or call before you go.${r.phone ? ` <a href="tel:${esc(r.phone.replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : ''}</p>`}</section>` : ''}
     ${r.happy_hour && isOpen ? `<section class="box hh"><h2>Happy hour</h2><p><strong>${fmtDays(r.happy_hour.days)}, ${fmtTime(r.happy_hour.start)}–${fmtTime(r.happy_hour.end)}</strong>${r.happy_hour.note ? ` · ${esc(r.happy_hour.note)}` : ''}</p></section>` : ''}
     ${r.photos?.length ? `<section class="box"><h2>Photos</h2><div class="gallery">${r.photos.map((p) => `<img src="/${esc(p.file)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async">`).join('')}</div><p class="small muted">Photos supplied by the restaurant.</p></section>` : ''}
@@ -342,11 +405,13 @@ ${!isOpen ? `<div class="closed-banner" role="status"><strong>${r.status === 'te
 </div>
 ${near.length ? `<section id="near" class="near"><h2>${isOpen ? 'Similar nearby' : 'Open alternatives nearby'}</h2>${grid(near.map((x) => x.o), (o) => ({ note: Number.isFinite(miles(r, o)) ? `${miles(r, o).toFixed(1)} mi away` : '' }))}</section>` : ''}
 </article>`;
-  const desc = isOpen
+  const desc = isOpen && r.visit
+    ? `${r.name} in ${n.name}: menu link, hours, price${r.happy_hour ? ', happy hour' : ''} and what to order, checked ${fmtDate(r.visit.checked)}. Plus map and similar places nearby.`
+    : isOpen
     ? `${r.name}: ${cuisineNames(r)} in ${n.name}, Honolulu. ${r.hours ? 'Hours, ' : ''}price, ${r.happy_hour ? 'happy hour, ' : ''}map and similar places nearby.`
     : `${r.name} in ${n.name} is ${r.status === 'temporarily-closed' ? 'temporarily' : 'permanently'} closed${r.closed_date ? ` (${fmtDate(r.closed_date)})` : ''}. Open alternatives nearby.`;
   page(r.url, {
-    title: isOpen ? T(`${r.name} – ${n.name}, ${n.area === 'town' ? 'Honolulu' : 'Oʻahu'}`, `${r.name} – ${n.name}`, `${r.name}, ${n.area === 'town' ? 'Honolulu' : 'Oʻahu'}`, r.name) : T(`${r.name} (Closed)`),
+    title: isOpen && r.visit?.seo_title ? T(r.visit.seo_title) : isOpen ? T(`${r.name} – ${n.name}, ${n.area === 'town' ? 'Honolulu' : 'Oʻahu'}`, `${r.name} – ${n.name}`, `${r.name}, ${n.area === 'town' ? 'Honolulu' : 'Oʻahu'}`, r.name) : T(`${r.name} (Closed)`),
     description: desc,
     body,
     jsonld: [...(isOpen ? [restaurantLd(r)] : []), crumbLd([['/', 'Home'], ['/restaurants/', 'Restaurants'], [r.url, r.name]])],
@@ -380,10 +445,15 @@ ${OPEN.some((r) => r.sponsored) ? '' : sponsorSlot(() => false, 'in Honolulu')}
 }
 
 // ---------- list pages ----------
-function listPage({ p, title, description, h1, intro, kicker, photoTopic, list, crumbItems, extra = '', tipList, sponsorMatch, sponsorWhere, group, sitemapTitle, related = [], noindex = list.length < MIN_INDEX }) {
+function listPage({ p, title, description, h1, intro, kicker, photoTopic, list, crumbItems, extra = '', tipList, sponsorMatch, sponsorWhere, group, sitemapTitle, related = [], noindex, top = '' }) {
+  const P = PICKS[p];
+  if (P) { title = T(P.title); description = P.description; h1 = esc(P.h1); intro = esc(P.intro); }
+  noindex ??= list.length + (P ? P.picks.length : 0) < MIN_INDEX;
   const body = `${head({ kicker, h1, intro, photoTopic, crumbItems })}
 <div class="wrap">
 ${related.length ? chips(related) : ''}
+${top}
+${picksBlock(p)}
 ${sponsorMatch ? sponsorSlot(sponsorMatch, sponsorWhere) : ''}
 ${grid(list)}
 ${extra}
@@ -401,13 +471,16 @@ function neighborhoods() {
     if (!list.length) continue;
     const cuisHere = [...new Set(list.flatMap((r) => r.cuisines))].slice(0, 8);
     const closedHere = CLOSED.filter((r) => inHood(r, n) && String(r.closed_date || '').startsWith('2026'));
+    const A = AREA_PAGES[p];
+    const near = A?.nearby ? OPEN.filter((r) => !inHood(r, n) && miles(ANCHORS[A.nearby.anchor], r) <= A.nearby.radius).sort((a, b) => miles(ANCHORS[A.nearby.anchor], a) - miles(ANCHORS[A.nearby.anchor], b)) : [];
     listPage({
-      p, h1: `${esc(n.name)} restaurants`, kicker: AREAS[n.area], intro: esc(n.blurb),
-      title: T(`${n.name} Restaurants – Where to Eat in ${n.name}`, `Where to Eat in ${n.name}, Honolulu`, `Where to Eat in ${n.name}`), description: namesDesc(`Where to eat in ${n.name}: `, list, 'Hours, prices and map links.'),
+      p, h1: A ? esc(A.h1) : `${esc(n.name)} restaurants`, kicker: AREAS[n.area], intro: A ? esc(A.intro) : esc(n.blurb),
+      top: A ? rich(A.top({ esc, price$ }, list)) : '',
+      title: A ? T(A.title) : T(`${n.name} Restaurants – Where to Eat in ${n.name}`, `Where to Eat in ${n.name}, Honolulu`, `Where to Eat in ${n.name}`), description: A ? A.description : namesDesc(`Where to eat in ${n.name}: `, list, 'Hours, prices and map links.'),
       list, crumbItems: [['/', 'Home'], ['/neighborhoods/', 'Neighborhoods'], [p, n.name]],
       related: [[`/restaurants/?n=${n.slug}`, 'Filter these'], ...cuisHere.map((c) => [cuisineUrl(c), CUIS[c].name])],
       tipList: n.tips, sponsorMatch: (r) => inHood(r, n), sponsorWhere: `in ${n.name}`, group: 'Neighborhoods', sitemapTitle: `${n.name} restaurants`,
-      extra: closedHere.length ? `<p class="small muted">Closed in 2026: ${closedHere.map((r) => `<a href="${r.url}">${esc(r.name)}</a>`).join(', ')}. <a href="/closed/">Closures tracker</a></p>` : '',
+      extra: (near.length ? `<section class="sec"><h2>${esc(A.nearby.title)}</h2>${grid(near, (r) => ({ note: `${miles(ANCHORS[A.nearby.anchor], r).toFixed(1)} mi from the center` }))}</section>` : '') + (closedHere.length ? `<p class="small muted">Closed in 2026: ${closedHere.map((r) => `<a href="${r.url}">${esc(r.name)}</a>`).join(', ')}. <a href="/closed/">Closures tracker</a></p>` : ''),
     });
   }
   const body = `${head({ h1: 'Honolulu & Oʻahu neighborhoods', intro: 'Where to eat, area by area.', crumbItems: [['/', 'Home'], ['/neighborhoods/', 'Neighborhoods']] })}
@@ -421,8 +494,8 @@ function neighborhoods() {
 function cuisines() {
   const used = CUISINES.filter((c) => OPEN.some((r) => r.cuisines.includes(c.slug)));
   for (const c of CUISINES) {
-    const list = ranked(OPEN.filter((r) => r.cuisines.includes(c.slug)));
-    if (MERGED_CUISINE[c.slug]) { redirect(`/cuisine/${c.slug}/`, cuisineUrl(c.slug)); continue; }
+    const list = ranked(OPEN.filter((r) => r.cuisines.some((x) => cuisineSet(c.slug).includes(x))));
+    if (MERGED_CUISINE[c.slug] || c.mergeInto) { redirect(`/cuisine/${c.slug}/`, cuisineUrl(c.slug)); continue; }
     const p = cuisineUrl(c.slug);
     if (c.legacy) redirect(`/cuisine/${c.slug}/`, p);
     if (!list.length) continue;
@@ -460,6 +533,16 @@ function bestPages() {
   page('/best/', { title: T('Best Restaurants in Honolulu by Category'), description: 'The best breakfast, plate lunch, poke, ramen, shave ice, fine dining, date night and ocean-view restaurants in Honolulu.', body, jsonld: [crumbLd([['/', 'Home'], ['/best/', 'Best of']])], sitemapTitle: 'Best of' });
 }
 
+// Merged pages (2026-12-20): their content now lives on the stronger page for the same search.
+function merges() {
+  redirect('/dinner-waikiki/', '/waikiki-restaurants/');
+  redirect('/best/dinner-waikiki/', '/waikiki-restaurants/');
+  redirect('/best/ocean-view/', '/beach-dining-waikiki/');
+  redirect('/guides/ala-moana-center/', '/ala-moana-restaurants/');
+  // Restaurants that closed for good lose their page; people searching the name land on the closures list.
+  for (const r of GONE) if (['sushi-ii', 'hong-yeon'].includes(r.slug)) redirect(`/restaurants/${r.slug}/`, '/closed/');
+}
+
 function happyHour() {
   const list = OPEN.filter((r) => r.happy_hour).sort((a, b) => a.happy_hour.start.localeCompare(b.happy_hour.start) || byName(a, b));
   const rows = list.map((r) => `<tr data-hh='${esc(JSON.stringify(r.happy_hour))}'><td><a href="${r.url}">${esc(r.name)}</a><span class="muted small"> · ${esc(HOODS[r.neighborhood].name)}</span></td><td>${fmtDays(r.happy_hour.days)}</td><td>${fmtTime(r.happy_hour.start)}–${fmtTime(r.happy_hour.end)}</td><td>${esc(r.happy_hour.note || '')}</td></tr>`).join('');
@@ -486,27 +569,75 @@ function openLate() {
   });
 }
 
+// ---------- dated running hubs: openings and closures, newest first, by month ----------
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthKey = (d) => String(d || '').slice(0, 7);
+const monthLabel = (k) => (/^\d{4}-\d\d$/.test(k) ? `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}` : /^\d{4}$/.test(k) ? `${k} (month not confirmed)` : 'Date not confirmed');
+const hostOf = (u) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+const srcLink = (u) => `<a href="${esc(u)}" rel="noopener nofollow">${esc(hostOf(u))}</a>`;
+const sameName = (a, b) => fold(a).replace(/[^a-z0-9]/g, '') === fold(b).replace(/[^a-z0-9]/g, '');
+const hubDate = (d) => (/^\d{4}-\d\d-\d\d$/.test(d) ? fmtDate(d) : '');
+function groupByMonth(items) {
+  const m = new Map();
+  for (const x of [...items].sort((a, b) => String(b.date || '0').localeCompare(String(a.date || '0')) || a.name.localeCompare(b.name))) {
+    const k = /^\d{4}$/.test(String(x.date)) ? String(x.date) : monthKey(x.date);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(x);
+  }
+  // Year-only entries go after that year's dated months.
+  return [...m.entries()].sort(([a], [b]) => (b.slice(0, 4) - a.slice(0, 4)) || (b.length - a.length) || b.localeCompare(a));
+}
+const hubNav = (groups) => `<nav class="chips" aria-label="Jump to month">${groups.slice(0, 14).map(([k]) => `<a href="#m-${k}">${esc(monthLabel(k).replace(' (month not confirmed)', ''))}</a>`).join('')}</nav>`;
+
 function newOpenings() {
-  const list = OPEN.filter((r) => /^20(25|26)/.test(String(r.opened || ''))).sort((a, b) => String(b.opened).localeCompare(String(a.opened)) || byName(a, b));
-  const body = `${head({ h1: 'New restaurant openings in Honolulu', intro: 'Opened in 2025 and 2026, newest first.', crumbItems: [['/', 'Home'], ['/new-openings/', 'New openings']] })}
-<div class="wrap">${grid(list, (r) => ({ note: `Opened ${fmtDate(r.opened)}` }))}
-<p class="small muted">Opening a restaurant? <a href="/claim/">Add it here</a>.</p></div>`;
-  page('/new-openings/', { title: T('New Restaurant Openings in Honolulu (2025–2026)'), description: `New Honolulu restaurants opened in 2025 and 2026, including ${list.slice(0, 3).map((r) => r.name).join(', ')}.`, body, jsonld: [crumbLd([['/', 'Home'], ['/new-openings/', 'New openings']]), itemListLd(list)], sitemapTitle: 'New openings' });
+  const dir = OPEN.filter((r) => /^20(25|26)/.test(String(r.opened || ''))).map((r) => ({ name: r.name, date: String(r.opened), r }));
+  const extra = (CHANGES.openings || []).filter((o) => !dir.some((d) => sameName(d.name, o.name)));
+  const all = [...dir, ...extra];
+  const groups = groupByMonth(all);
+  const Y = String(all.map((x) => x.date).sort().pop()).slice(0, 4);
+  const row = (x) => x.r
+    ? card(x.r, { note: `Opened ${x.date.length > 4 ? fmtDate(x.date) : x.date}${x.r.sources?.[0] ? '' : ''}` })
+    : `<article class="rc rc-text"${saveAttrs({ id: slugify(x.name), name: x.name, area: x.area, url: `/new-openings/#o-${slugify(x.name)}`, type: 'restaurant' })} id="o-${slugify(x.name)}"><div class="rc-a"><div class="rc-top"><span>${esc(x.area)}</span></div><h3>${esc(x.name)}</h3>${x.note ? `<p class="rc-s">${esc(x.note)}</p>` : ''}<p class="small muted">${hubDate(x.date) ? `Opened ${hubDate(x.date)} · ` : ''}Source: ${srcLink(x.source)}</p></div></article>`;
+  const body = `${head({ h1: `New restaurants in Honolulu, ${Y}`, intro: `Every Oʻahu opening we have confirmed, newest first, with a source for each. Places with a page in our guide link to hours, prices and maps. <strong>Last updated ${fmtDate(CHANGES.checked)}.</strong>`, crumbItems: [['/', 'Home'], ['/new-openings/', 'New openings']] })}
+<div class="wrap">
+<div class="tips"><h2>Quick answer</h2><ul>
+<li>Biggest 2026 openings: ${['alan-wongs-kahala', 'yakitori-torishin', 'mensho-kapolei', 'rokc-hawaii', 'liliha-bakery-waikiki-beach-walk'].filter((s) => BY_SLUG[s]?.status === 'open').map((s) => `{r:${s}}`).join(', ')}.</li>
+<li>The Hawaii Restaurant Association documented at least 92 food openings statewide in 2026, against at least 69 permanent closures (KHON2, Dec. 1, 2026). Our <a href="/closed/">closures list</a> tracks the other side.</li>
+<li>Openings after August come from news reports and restaurants’ own announcements as we confirm them. Know of one we missed? <a href="/contact/">Tell us</a>.</li>
+</ul></div>
+${hubNav(groups)}
+${groups.map(([k, l]) => `<section class="sec" id="m-${k}"><h2>${esc(monthLabel(k))}</h2><div class="grid">${l.map(row).join('')}</div></section>`).join('')}
+<p class="small muted">Sources: restaurants’ own announcements, Honolulu Magazine’s running <a href="https://www.honolulumagazine.com/oahu-restaurants-opened-2026/" rel="noopener nofollow">2026 openings list</a>, and local news. Opening a restaurant? <a href="/claim/">Add it here</a>.</p></div>`;
+  page('/new-openings/', { title: T(`New Restaurants in Honolulu ${Y}: Openings by Month`, `New Honolulu Restaurants ${Y}: By Month`), description: `New Honolulu restaurants in ${Y}, month by month with sources: MENSHO in Kapolei, ROKC in Waikīkī, Yakitori Torishin and more. Updated ${fmtDate(CHANGES.checked)}.`, body: rich(body), jsonld: [crumbLd([['/', 'Home'], ['/new-openings/', 'New openings']]), itemListLd(dir.map((x) => x.r)), articleLd('/new-openings/', `New restaurants in Honolulu, ${Y}`)], sitemapTitle: 'New openings' });
 }
 
 function closedPage() {
-  // Permanently closed places have no page any more: plain text with the closure date and a source.
-  const sorted = [...GONE].sort((a, b) => String(b.closed_date || '0').localeCompare(String(a.closed_date || '0')) || byName(a, b));
-  const groups = [['Closed in 2026', (r) => String(r.closed_date || '').startsWith('2026')], ['Closed in 2025', (r) => String(r.closed_date || '').startsWith('2025')], ['Earlier closures', (r) => !/^202[56]/.test(String(r.closed_date || ''))]];
-  const host = (u) => u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
-  const row = (r) => `<li><strong>${esc(r.name)}</strong> <span class="muted">· ${esc(r.neighborhood_name)}${r.closed_date ? ` · closed ${fmtDate(r.closed_date)}` : ''}</span>${r.closed_note ? `<br><span class="small">${esc(r.closed_note)}</span>` : ''}<br><span class="small muted">Source: <a href="${esc(r.sources[0])}" rel="noopener nofollow">${esc(host(r.sources[0]))}</a></span></li>`;
+  const gone = GONE.map((r) => ({ name: r.name, area: r.neighborhood_name, date: r.closed_date, note: r.closed_note, source: r.sources[0] }));
+  const extra = (CHANGES.closures || []).filter((c) => !gone.some((g) => sameName(g.name, c.name)));
+  const all = [...gone, ...extra];
+  const recent = all.filter((x) => /^202[5-9]/.test(String(x.date || '')));
+  const older = all.filter((x) => !/^202[5-9]/.test(String(x.date || '')));
+  const groups = groupByMonth(recent);
+  const Y = String(recent.map((x) => x.date).sort().pop()).slice(0, 4);
+  const row = (x) => `<li id="c-${slugify(x.name)}"><strong>${esc(x.name)}</strong> <span class="muted">· ${esc(x.area)}${hubDate(String(x.date)) ? ` · closed ${hubDate(String(x.date))}` : ''}</span>${x.note ? `<br><span class="small">${esc(x.note)}</span>` : ''}<br><span class="small muted">Source: ${srcLink(x.source)}</span></li>`;
   const temp = CLOSED.filter((r) => r.status === 'temporarily-closed' || r.status === 'closed');
-  const body = `${head({ h1: 'Recently closed Honolulu restaurants', intro: 'Restaurants we have confirmed as permanently closed, with the date and a source, so you don’t make a wasted trip. They are no longer listed elsewhere in the guide.', crumbItems: [['/', 'Home'], ['/closed/', 'Closed']] })}
-<div class="wrap">${groups.map(([t, f]) => { const l = sorted.filter(f); return l.length ? `<section class="sec"><h2>${t}</h2><ul class="closed-list">${l.map(row).join('')}</ul></section>` : ''; }).join('')}
+  const body = `${head({ h1: `Honolulu restaurant closures, ${Y}`, intro: `Oʻahu restaurants confirmed permanently closed, newest first, each with the date and a source, so you don’t make a wasted trip. <strong>Last updated ${fmtDate(CHANGES.checked)}.</strong>`, crumbItems: [['/', 'Home'], ['/closed/', 'Closed']] })}
+<div class="wrap">
+<div class="tips"><h2>Quick answer</h2><ul>
+<li>${Y} has been a hard year: the Hawaii Restaurant Association counted at least 69 food establishments statewide that closed for good, a rise from 2025, while it documented at least 92 openings (KHON2, Dec. 1, 2026).</li>
+<li>Latest: ${groups[0][1].slice(0, 3).map((x) => esc(x.name)).join(', ')} (${esc(monthLabel(groups[0][0]))}).</li>
+<li>Owners point to rising rent, payroll, food and shipping costs. Big names gone this year include Red Lobster Waikīkī, Smith’s Union Bar, Side Street Inn Kapahulu, Tamashiro Market and Sushi ii.</li>
+<li>Places listed here have no page in our guide any more. For what opened instead, see <a href="/new-openings/">new openings</a>.</li>
+</ul></div>
+${hubNav(groups)}
+${groups.map(([k, l]) => `<section class="sec" id="m-${k}"><h2>${esc(monthLabel(k))}</h2><ul class="closed-list">${l.map(row).join('')}</ul></section>`).join('')}
+${older.length ? `<section class="sec" id="earlier"><h2>Earlier closures</h2><ul class="closed-list">${older.sort((a, b) => String(b.date || '0').localeCompare(String(a.date || '0'))).map(row).join('')}</ul></section>` : ''}
 ${temp.length ? `<section class="sec"><h2>Temporarily closed or unconfirmed</h2><ul class="closed-list">${temp.map((r) => `<li><a href="${r.url}"><strong>${esc(r.name)}</strong></a> <span class="muted">· ${esc(HOODS[r.neighborhood].name)}${r.status === 'temporarily-closed' ? ' · temporarily closed' : ' · reported closed, not yet confirmed'}</span></li>`).join('')}</ul></section>` : ''}
-<p class="small muted">Know of a closure or reopening? <a href="/contact/">Tell us</a>.</p></div>`;
-  page('/closed/', { title: T('Recently Closed Restaurants in Honolulu'), description: namesDesc('Honolulu restaurants confirmed permanently closed, with dates and sources: ', sorted), body, jsonld: [crumbLd([['/', 'Home'], ['/closed/', 'Closed']])], sitemapTitle: 'Recently closed' });
+<p class="small muted">Sources: news reports, restaurants’ own announcements and Honolulu Magazine’s running <a href="https://www.honolulumagazine.com/oahu-restaurants-closed-this-year-2026/" rel="noopener nofollow">2026 closures list</a>. Know of a closure or reopening? <a href="/contact/">Tell us</a>.</p></div>`;
+  page('/closed/', { title: T(`Honolulu Restaurant Closures ${Y}: Month-by-Month List`, `Honolulu Restaurant Closures ${Y}`), description: `Oʻahu restaurants that closed in ${Y}, month by month with dates and sources: ${groups[0][1].slice(0, 2).map((x) => x.name).join(', ')} and more. Updated ${fmtDate(CHANGES.checked)}.`.slice(0, 158), body, jsonld: [crumbLd([['/', 'Home'], ['/closed/', 'Closed']]), articleLd('/closed/', `Honolulu restaurant closures, ${Y}`)], sitemapTitle: 'Recently closed' });
 }
+// Article markup for the dated hubs. dateModified = the visible "Last updated" date.
+const articleLd = (p, headline) => ({ '@type': 'Article', headline, url: SITE.url + p, datePublished: '2026-10-08', dateModified: CHANGES.checked, author: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/about/' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url + '/' } });
 
 function haleAina() {
   const eds = [...(HALE.editions || [])].sort((a, b) => b.year - a.year);
@@ -514,7 +645,7 @@ function haleAina() {
   const body = `${head({ h1: 'Hale ʻAina Awards', intro: 'Results of Honolulu Magazine’s annual Hale ʻAina restaurant awards, voted by readers. Winners link to their pages here.', photoTopic: 'fine-dining', crumbItems: [['/', 'Home'], ['/hale-aina-awards/', 'Hale ʻAina Awards']] })}
 <div class="wrap">${eds.map((ed) => `<section class="sec"><h2>${ed.year} winners</h2>${ed.notes ? `<p class="muted small">${esc(ed.notes)}</p>` : ''}
 <div class="aw-grid">${ed.categories.map((c) => `<div class="box"><h3>${esc(c.category)}</h3><ol class="aw-list">${c.winners.map((w) => `<li><span class="rank rank-${esc((w.rank || '').toLowerCase())}">${esc(w.rank || '')}</span> ${link(w)}</li>`).join('')}</ol></div>`).join('')}</div>
-${ed.source ? `<p class="small">Source: <a href="${esc(ed.source)}" rel="noopener">Honolulu Magazine</a>. Some categories are not shown here.</p>` : ''}</section>`).join('')}
+${ed.source ? `<p class="small">Source: <a href="${esc(ed.source)}" rel="noopener">Honolulu Magazine</a>.${ed.year === 2026 ? '' : ' Some categories are not shown here.'}</p>` : ''}</section>`).join('')}
 <p class="small muted">The Hale ʻAina Awards are run by Honolulu Magazine. This page is not affiliated with Honolulu Magazine.</p></div>`;
   page('/hale-aina-awards/', { title: T('Hale ʻAina Awards 2026 – Winners List'), description: 'Hale ʻAina Award winners by category for 2026 and 2025, linked to restaurant pages with hours and maps.', body, jsonld: [crumbLd([['/', 'Home'], ['/hale-aina-awards/', 'Hale ʻAina Awards']])], sitemapTitle: 'Hale ʻAina Awards' });
 }
@@ -674,7 +805,7 @@ function nearHotel(data) {
 <p>Waikīkī starting points use the location of a listed restaurant inside that hotel or shopping center, for example the Halekulani point is where House Without a Key sits. That keeps every point tied to a record on this site. Ala Moana Center, the airport, the cruise pier and Pearl Harbor are included for arrival days and excursions.</p>
 <p>For a sit-down dinner, filter by cuisine and then open the restaurant page to check hours and whether it takes reservations. For a quick bite, try a radius of ¼ mile and look for $ places. Walk-in breakfast and ramen counters cluster along Kalākaua and Kūhiō avenues.</p>
 <h2>Guides by landmark</h2>
-<p>Prefer a list you can bookmark? See restaurants near <a href="/guides/near-royal-hawaiian-center/">Royal Hawaiian Center</a>, near <a href="/guides/near-halekulani-beach-walk/">the Halekulani and Waikīkī Beach Walk</a>, near <a href="/guides/near-kapiolani-park/">Kapiʻolani Park and the zoo</a>, around <a href="/guides/ala-moana-center/">Ala Moana Center</a>, and near <a href="/guides/near-honolulu-airport/">the airport</a>, <a href="/guides/near-cruise-pier/">the cruise pier</a> and <a href="/guides/near-pearl-harbor/">Pearl Harbor</a>.</p>
+<p>Prefer a list you can bookmark? See restaurants near <a href="/guides/near-royal-hawaiian-center/">Royal Hawaiian Center</a>, near <a href="/guides/near-halekulani-beach-walk/">the Halekulani and Waikīkī Beach Walk</a>, near <a href="/guides/near-kapiolani-park/">Kapiʻolani Park and the zoo</a>, around <a href="/ala-moana-restaurants/">Ala Moana Center</a>, and near <a href="/guides/near-honolulu-airport/">the airport</a>, <a href="/guides/near-cruise-pier/">the cruise pier</a> and <a href="/guides/near-pearl-harbor/">Pearl Harbor</a>.</p>
 </section>
 ${faqBlock(qa)}
 </div>`;
@@ -797,6 +928,7 @@ directory();
 neighborhoods();
 cuisines();
 bestPages();
+merges();
 happyHour();
 openLate();
 newOpenings();
