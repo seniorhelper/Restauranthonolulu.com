@@ -854,7 +854,7 @@ function contentPages() {
   }
 }
 
-// Inquiry forms: FormSubmit AJAX (see assets/app.js). The address is assembled at
+// Inquiry forms: our lead server (see assets/app.js). The address is assembled at
 // runtime from data-a/data-b, so no email address appears in the HTML.
 function form({ subject, fields, button, extraHidden = '' }) {
   const kind = subject.replace(/\s*—\s*RestaurantHonolulu\.com$/i, '');
@@ -868,7 +868,7 @@ ${extraHidden}
 ${fields}
 <button class="btn" type="submit">${esc(button)}</button>
 <p class="fs-status small" role="status" aria-live="polite"></p>
-</form>`;
+<p class="form-legal" style="font-size:14px;line-height:1.5;margin:12px 0 0;grid-column:1/-1;flex-basis:100%">By sending this, you agree we may call, text or email you about your request. Reply STOP to any text to opt out. Consent is not a condition of purchase. <a href="/privacy/" style="color:inherit;text-decoration:underline">Privacy policy</a>.</p></form>`;
 }
 
 // ---------- search index ----------

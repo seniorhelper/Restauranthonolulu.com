@@ -45,6 +45,11 @@ ${scripts.map((s) => `<script src="${/^https:/.test(s) ? s : `${s}?v=${assetsV}`
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsense}" crossorigin="anonymous"></script>
 ${ld}
 ${ga4()}
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<link rel="manifest" href="/site.webmanifest">
+<script src="/install.js" defer></script>
+<script src="/lead-send.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -137,5 +142,6 @@ function footer() {
     <span>© 2026 Restaurant Honolulu · Powered by <a href="https://www.eyetoad.com" rel="nofollow noopener">Eye To Ad Media</a></span>
     <span><a href="/privacy/">Privacy &amp; cookies</a> · <a href="/about/">How we verify</a></span>
   </div>
+<div class="site-util" style="padding:14px 16px;text-align:center;font-size:14px;line-height:1.6"><a style="color:inherit;text-decoration:underline;display:inline-block;padding:8px 6px" href="/accessibility/">Accessibility</a></div>
 </footer>`;
 }

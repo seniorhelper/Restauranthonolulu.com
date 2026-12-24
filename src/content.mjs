@@ -362,7 +362,7 @@ ${c.tips(['“Two scoop rice” is the default; ask for brown rice or “mix pla
 </ul>
 <p>If you opt out, you will still see ads, but they will not be personalized. You can also block or delete cookies in your browser settings.</p>
 <h2>Forms</h2>
-<p>When you send a correction, claim a listing or ask about advertising, the details you type (such as your name, email and message) are delivered to our inbox through the FormSubmit service so we can reply. We use them only to answer you and to update listings.</p>
+<p>When you send a correction, claim a listing or ask about advertising, the details you type (such as your name, email and message) go to our own lead server so we can reply. We use them only to answer you and to update listings.</p>
 <h2>Your location</h2>
 <p>The <a href="/near-my-hotel/">near-my-hotel finder</a> and the <a href="/map/">map</a> can use your device’s location if you press “Use my location” and allow it. The distance calculation happens in your browser. Your location is not sent to us or stored.</p>
 <h2>Maps</h2>

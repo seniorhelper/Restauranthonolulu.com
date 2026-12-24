@@ -182,7 +182,7 @@
     });
   }
 
-  // ---------- lead forms: FormSubmit AJAX, address assembled at runtime ----------
+  // ---------- lead forms: sends to our own lead server ----------
   var t0 = Date.now();
   function addr(el) { return atob(el.getAttribute('data-a')) + String.fromCharCode(64) + atob(el.getAttribute('data-b')); }
   $$('a.eml').forEach(function (a) { var s = a.getAttribute('data-s'); a.href = 'mailto:' + addr(a) + (s ? '?subject=' + encodeURIComponent(s) : ''); });
@@ -197,7 +197,7 @@
       var req = $$('[required]', f);
       for (var i = 0; i < req.length; i++) { var r = req[i], empty = (r.type === 'checkbox' || r.type === 'radio') ? !r.checked : !String(r.value || '').trim(); if (empty) { say('Please fill in the required fields.'); try { r.focus(); } catch (e) {} return; } }
       var btn = $('[type="submit"]', f); if (btn) btn.disabled = true;
-      fetch('https://formsubmit.co/ajax/' + addr(f), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) })
+      fetch('https://clients.eyetoad.com/lead/send.php', { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) })
         .then(function (res) { if (!res.ok) throw new Error('bad'); return res.json(); })
         .then(function (j) { if (j && (j.success === false || j.success === 'false')) throw new Error('bad'); say("Sent. We'll get back to you shortly.", true); f.reset(); })
         .catch(function () { say('That did not go through. Please call 1-800-481-8638.'); })
