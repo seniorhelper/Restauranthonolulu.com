@@ -340,6 +340,7 @@ function visitBlock(r) {
 <dt>Price</dt><dd>${r.price ? `${price$(r.price)} · ` : ''}${esc(v.price_note)}</dd>
 <dt>Booking</dt><dd>${esc(v.reservations)}</dd>
 </dl>
+${v.menu_prices?.rows?.length ? `<h3>Menu prices at a glance</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Dish</th><th scope="col">Price</th></tr></thead><tbody>${v.menu_prices.rows.map(([d, c]) => `<tr><td>${esc(d)}</td><td>${esc(c)}</td></tr>`).join('')}</tbody></table></div><p class="small muted">A short selection. Source: ${esc(v.menu_prices.source)}.</p>` : ''}
 ${v.order?.length ? `<h3>What to order</h3><ul>${v.order.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
 ${v.notes?.length ? `<h3>Good to know</h3><ul>${v.notes.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
 <p class="small muted">Checked ${fmtDate(v.checked)}. Menus and prices change; the restaurant’s own menu is the final word.</p>
