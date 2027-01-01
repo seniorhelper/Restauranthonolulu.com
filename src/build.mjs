@@ -194,7 +194,7 @@ ${x.hours ? `<p class="small"><strong>Hours:</strong> ${esc(x.hours)}</p>` : ''}
   };
   return `<section class="picks" aria-labelledby="picks-h">
 <h2 id="picks-h">Top picks</h2>
-<p class="small muted">Checked ${fmtDate(CHECKED)}. Prices per person: $ under $15 · $$ $15–30 · $$$ $30–60 · $$$$ $60+.</p>
+${P.glance ? `<h3>Quick compare</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Place</th><th scope="col">Best for</th><th scope="col">Area</th><th scope="col">Prices</th></tr></thead><tbody>${P.picks.map((x) => `<tr><td><a href="#pick-${esc(x.slug || slugify(x.name))}">${esc(x.name)}</a></td><td>${esc(x.best)}</td><td>${esc(x.near || x.area)}</td><td>${x.menu ? `<a href="${esc(x.menu)}" rel="noopener nofollow">${esc(x.cost)} ↗</a>` : esc(x.cost)}</td></tr>`).join('')}</tbody></table></div>\n` : ''}<p class="small muted">Checked ${fmtDate(P.checked || CHECKED)}.${P.checkedNote ? ` ${esc(P.checkedNote)}` : ''} Prices per person: $ under $15 · $$ $15–30 · $$$ $30–60 · $$$$ $60+.</p>
 <ol class="pick-list">${P.picks.map(item).join('')}</ol>
 ${P.alsoVoted ? `<p class="small">${esc(P.alsoVoted)}</p>` : ''}
 <p class="small muted">Picks must be confirmed open from an official page or a dated report; sponsors are never picks. <a href="/about/">How we verify</a>. Sources:</p><ul class="small">${P.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join('')}</ul>
@@ -336,9 +336,9 @@ function visitBlock(r) {
   return `<section class="box visit" id="menu-hours-price"><h2>Menu, hours &amp; price</h2>
 <dl class="facts">
 <dt>Menu</dt><dd>${v.menu_url ? `<a href="${esc(v.menu_url)}" rel="noopener nofollow">${esc(v.menu_label)} ↗</a>` : esc(v.menu_label)}</dd>
-<dt>Hours</dt><dd>${hl.length ? hl.map(([d, t]) => `${esc(d)} ${esc(t)}`).join('<br>') : 'Not confirmed. Call or check before you go.'}${r.hours_source ? `<br><span class="small muted">Source: ${esc(r.hours_source)}</span>` : ''}</dd>
+<dt>Hours</dt><dd>${hl.length ? hl.map(([d, t]) => `${esc(d)} ${esc(t)}`).join('<br>') : (v.hours_text ? esc(v.hours_text) : 'Not confirmed. Call or check before you go.')}${r.hours_source ? `<br><span class="small muted">Source: ${esc(r.hours_source)}</span>` : ''}</dd>
 <dt>Price</dt><dd>${r.price ? `${price$(r.price)} · ` : ''}${esc(v.price_note)}</dd>
-<dt>Booking</dt><dd>${esc(v.reservations)}</dd>
+<dt>Booking</dt><dd>${esc(v.reservations)}${v.booking_url ? `<br><a href="${esc(v.booking_url)}" rel="noopener nofollow">${esc(v.booking_label)} ↗</a>` : ''}</dd>
 </dl>
 ${v.menu_prices?.rows?.length ? `<h3>Menu prices at a glance</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Dish</th><th scope="col">Price</th></tr></thead><tbody>${v.menu_prices.rows.map(([d, c]) => `<tr><td>${esc(d)}</td><td>${esc(c)}</td></tr>`).join('')}</tbody></table></div><p class="small muted">A short selection. Source: ${esc(v.menu_prices.source)}.</p>` : ''}
 ${v.order?.length ? `<h3>What to order</h3><ul>${v.order.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
